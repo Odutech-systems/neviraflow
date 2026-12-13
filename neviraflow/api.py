@@ -618,6 +618,7 @@ def check_previous_vehicle_delivery(doc, method=None):
     elif delivery_vehicle_type == "Company Vehicle":
         company_vehicle = doc.get("company_vehicle")
         company_vehicle = company_vehicle.replace(" ","")
+
         query_company_vehicle = frappe.db.sql("""
                                         SELECT 
                                             name, 
@@ -633,7 +634,13 @@ def check_previous_vehicle_delivery(doc, method=None):
                                         AND docstatus = 1 
                                         AND is_return = 0 LIMIT 1""", (company_vehicle), as_dict=True)
         
-
+        if query_company_vehicle:
+            delivery_confirmed = query_company_vehicle[0]["custom_delivery_confirmation"]
+            previous_delivery_note = query_company_vehicle[0]["name"]
+            driver_name = query_company_vehicle[0]["company_driver_details"]
+            if delivery_confirmed == 0:
+                frappe.log_error()
+                frappe.throw(f"Delivery note for the truck cannot be completed, please confirm the previous delivery note number: {previous_delivery_note}\n, driver: {driver_name} ")
         
 
     elif delivery_vehicle_type == "Transporter":
