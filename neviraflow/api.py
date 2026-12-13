@@ -13,6 +13,7 @@ from frappe.utils.pdf import get_pdf
 import yaml
 from frappe.utils import today
 from frappe.utils import nowdate, nowtime, date_diff, time_diff_in_hours, getdate, get_datetime, cint, add_days
+from frappe.utils import escape_html
 
 
 
@@ -526,7 +527,10 @@ def set_difference_account_manufacturing(doc, method=None):
         if doc.value_difference < 0:
             for row in doc.items:
                 item_code = row.item_code
+
                 expense_account = frappe.db.get_value("Item Default",{"parent": row.item_code},"expense_account")
+                if expense_account:
+                    row.expense_account = expense_account
                 
 
 def prevent_sales_order_closure(doc, method=None):
@@ -578,3 +582,65 @@ def get_employee_section(doc, method = None):
     section = doc.custom_section
     section_name = frappe.db.get_value("Employee Section", section, "section_name")
     doc.custom_section_name = section_name
+
+
+
+def get_last_delivery_note(vehicle):
+    """
+    This function will get the last delivery note where the vehicle was used to do a delivery.
+    """
+    last_dn = frappe.get_all("Delivery Note",
+                                filters = {
+                                    "company_vehicle": vehicle,
+                                    "docstatus":1,
+                                    "is_return": 0,
+                                }, 
+                                fields = ["name","company_driver_details","customer", "posting_date","customer_name"],
+                                order_by="creation desc", limit =1)
+    if last_dn:
+        return last_dn
+
+
+def check_previous_vehicle_delivery(doc, method=None):
+    """
+    This function will prevent a vehicle (company vehicles and transporter vehicle) from being assigned
+    to a new Delivery NOte if its most recent submitted and not return delivery note is not confirmed.
+    """
+
+    company_vehicle = None
+    transporter_vehicle = None
+
+    delivery_vehicle_type = doc.get("delivery_vehicle_type")
+
+    if delivery_vehicle_type == "Customer Vehicle":
+        return
+
+    elif delivery_vehicle_type == "Company Vehicle":
+        company_vehicle = doc.get("company_vehicle")
+        company_vehicle = company_vehicle.replace(" ","")
+        query_company_vehicle = frappe.db.sql("""
+                                        SELECT 
+                                            name, 
+                                            company_driver_details, 
+                                            customer_name,
+                                            posting_date, 
+                                            company_vehicle,
+                                            custom_delivery_confirmation,
+                                            custom_attachment_link
+                                        FROM `tabDelivery Note` 
+                                        WHERE posting_date <= DATE_SUB(CURDATE(), INTERVAL 90 DAY)
+                                        AND REPLACE(company_vehicle," ","") = %s 
+                                        AND docstatus = 1 
+                                        AND is_return = 0 LIMIT 1""", (company_vehicle), as_dict=True)
+        
+
+        
+
+    elif delivery_vehicle_type == "Transporter":
+        transporter_vehicle =  doc.get("transporter_vehicle_number")
+        transporter_vehicle = company_vehicle.replace(" ","")
+
+    
+
+
+    
