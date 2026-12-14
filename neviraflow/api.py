@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from email import message
+from tkinter import N
 from typing import Optional
 from datetime import datetime, timedelta
 
@@ -715,51 +716,75 @@ def check_previous_vehicle_delivery(doc, method=None):
         else:
             frappe.msgprint("This vehicle has not been used for any deliveries yet hence could not find any delivery note associated with it.")
 
+    
+def validate_delivery_vehicle_type(doc, method=None):
+        delivery_vehicle_type = doc.get("delivery_vehicle_type")
     ## Checks for customer provided vehicle
-    if delivery_vehicle_type == "Customer Vehicle":
-        customer_vehicle = doc.get("customer_provided_vehicle")
-        customer_vehicle = customer_vehicle.replace(" ","")
-        check_customer_vehicle = frappe.db.sql(""" 
-                                                SELECT
-                                                    name,
-                                                    custom_vehicle_type,
-                                                    custom_vehicle_ownership
-                                                FROM  `tabVehicle` 
-                                                WHERE custom_disabled = 0
-                                                AND REPLACE(name," ","")  = %s
-                                                """, (customer_vehicle,), as_dict=True)
-        if check_customer_vehicle:
-            ownership = check_customer_vehicle[0]["custom_vehicle_ownership"]
-            if ownership == "Company Vehicle" or ownership == "Transporter":
-                message = f"""
-                        <p>Select the correct delivery Vehicle Type <br></p>
-                        <p>Vehicle number {customer_vehicle} is a {ownership }</p>
-                        """
-                frappe.throw(message, title="Wrong vehicle type selected.")
-
-    if delivery_vehicle_type ==  "Transporter":
-        transporter_vehicle = doc.get("transporter_vehicle_number")
-        transporter_vehicle = transporter_vehicle.replace(" ","")
-        check_transporter_vehicle = frappe.db.sql("""
+        if delivery_vehicle_type == "Customer Vehicle":
+            customer_vehicle = doc.get("customer_provided_vehicle")
+            customer_vehicle = customer_vehicle.replace(" ","")
+            check_customer_vehicle = frappe.db.sql(""" 
                                                     SELECT
                                                         name,
                                                         custom_vehicle_type,
                                                         custom_vehicle_ownership
-                                                    FROM `tabVehicle`
+                                                    FROM  `tabVehicle` 
                                                     WHERE custom_disabled = 0
-                                                    AND REPLACE(name," ","") =%s
-                                                    """, (transporter_vehicle,), as_dict = True)
-        if check_transporter_vehicle:
-            ownership_check = check_transporter_vehicle[0]["custom_vehicle_ownership"]
-            if ownership_check == "Company Vehicle" or ownership_check == "Customer Vehicle":
-                message = f"""
-                            <p>Select the correct delivery Vehicle type. <br></p>
-                            <p>Vehicle number {transporter_vehicle} is a {ownership_check} </p>
-                            """
-                frappe.throw(message, title="Wrong vehicle type selected",)
-
-
-
+                                                    AND REPLACE(name," ","")  = %s
+                                                    """, (customer_vehicle,), as_dict=True)
+            if check_customer_vehicle:
+                ownership = check_customer_vehicle[0]["custom_vehicle_ownership"]
+                if ownership == "Company Vehicle" or ownership == "Transporter Vehicle":
+                    message = f"""
+                                <p>Select the correct delivery Vehicle Type <br></p>
+                                <p>Vehicle number {customer_vehicle} is a {ownership }</p>
+                                """
+                    frappe.throw(message, title="Wrong vehicle type selected.")
+    
+        ## Checks for the transporter vehicle
+        if delivery_vehicle_type ==  "Transporter":
+            transporter_vehicle = doc.get("transporter_vehicle_number")
+            transporter_vehicle = transporter_vehicle.replace(" ","")
+            check_transporter_vehicle = frappe.db.sql("""
+                                                        SELECT
+                                                            name,
+                                                            custom_vehicle_type,
+                                                            custom_vehicle_ownership
+                                                        FROM `tabVehicle`
+                                                        WHERE custom_disabled = 0
+                                                        AND REPLACE(name," ","") =%s
+                                                        """, (transporter_vehicle,), as_dict = True)
+            if check_transporter_vehicle:
+                ownership_check = check_transporter_vehicle[0]["custom_vehicle_ownership"]
+                if ownership_check == "Company Vehicle" or ownership_check == "Customer Vehicle":
+                    message = f"""
+                                <p>Select the correct delivery Vehicle type. <br></p>
+                                <p>Vehicle number {transporter_vehicle} is a {ownership_check} </p>
+                                """
+                    frappe.throw(message, title="Wrong vehicle type selected for delivery!")
+    
+    
+        if delivery_vehicle_type ==  "Company Vehicle":
+                company_vehicle = doc.get("company_vehicle")
+                company_vehicle = company_vehicle.replace(" ","")
+    
+                check_company_vehicle = frappe.db.sql("""
+                                                        SELECT
+                                                            name,
+                                                            custom_vehicle_type,
+                                                            custom_vehicle_ownership
+                                                            FROM `tabVehicle`
+                                                            WHERE custom_disabled = 0
+                                                            AND REPLACE(name," ","") =%s
+                                                        """, (company_vehicle,), as_dict = True)
+                if check_company_vehicle:
+                    ownership_check = check_company_vehicle[0]["custom_vehicle_ownership"]
+                    if ownership_check == "Transporter Vehicle" or ownership_check == "Customer Vehicle":
+                        message = f"""
+                                    <p>Select the correct delivery Vehicle type. <br></p>
+                                    <p>Vehicle number {company_vehicle} is a {ownership_check}.</p>
+                                    """
+                        frappe.throw(message, title="Wrong vehicle type selected for delivery!")
 
     
 
