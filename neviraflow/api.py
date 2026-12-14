@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from email import message
-from tkinter import N
 from typing import Optional
 from datetime import datetime, timedelta
 
@@ -635,7 +634,8 @@ def check_previous_vehicle_delivery(doc, method=None):
                                         WHERE REPLACE(company_vehicle," ","") = %s 
                                         AND posting_date >= '2026-11-01'
                                         AND docstatus = 1 
-                                        AND is_return = 0 
+                                        AND is_return = 0
+                                        AND (custom_delivery_note_confirmed = 0 OR custom_attachment_link IS NULL)
                                         ORDER BY posting_date DESC
                                         LIMIT 1""", (company_vehicle,), as_dict=True)
 
