@@ -756,7 +756,7 @@ def validate_delivery_vehicle_type(doc, method=None):
                                                         """, (transporter_vehicle,), as_dict = True)
             if check_transporter_vehicle:
                 ownership_check = check_transporter_vehicle[0]["custom_vehicle_ownership"]
-                if ownership_check == "Company Vehicle" or ownership_check == "Customer Vehicle":
+                if ownership_check == "Company Vehicle" or ownership_check == "Customer Provided Vehicle":
                     message = f"""
                                 <p>Select the correct delivery Vehicle type. <br></p>
                                 <p>Vehicle number {transporter_vehicle} is a {ownership_check} </p>
@@ -779,7 +779,7 @@ def validate_delivery_vehicle_type(doc, method=None):
                                                         """, (company_vehicle,), as_dict = True)
                 if check_company_vehicle:
                     ownership_check = check_company_vehicle[0]["custom_vehicle_ownership"]
-                    if ownership_check == "Transporter Vehicle" or ownership_check == "Customer Vehicle":
+                    if ownership_check == "Transporter Vehicle" or ownership_check == "Customer Provided Vehicle":
                         message = f"""
                                     <p>Select the correct delivery Vehicle type. <br></p>
                                     <p>Vehicle number {company_vehicle} is a {ownership_check}.</p>
