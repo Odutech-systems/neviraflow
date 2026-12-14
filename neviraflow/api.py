@@ -605,6 +605,10 @@ def check_previous_vehicle_delivery(doc, method=None):
     """
     This function will prevent a vehicle (company vehicles and transporter vehicle) from being assigned
     to a new Delivery Note if its most recent submitted and not return delivery note is not confirmed.
+
+    company_vehicle: this field contains the name of the company vehicle
+    transporter_vehicle: this field contains the name of the transporter vehicle
+
     """
 
     company_vehicle = None
