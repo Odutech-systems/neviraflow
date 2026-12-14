@@ -616,10 +616,11 @@ def check_previous_vehicle_delivery(doc, method=None):
 
     delivery_vehicle_type = doc.get("delivery_vehicle_type")
 
+    ## Checks for company vehicle
     if delivery_vehicle_type == "Company Vehicle":
         company_vehicle = doc.get("company_vehicle")
-        
         company_vehicle = company_vehicle.replace(" ","")
+
         query_company_vehicle = frappe.db.sql("""
                                         SELECT 
                                             name, 
@@ -630,13 +631,12 @@ def check_previous_vehicle_delivery(doc, method=None):
                                             custom_delivery_note_confirmed,
                                             custom_attachment_link
                                         FROM `tabDelivery Note` 
-                                        WHERE posting_date >= DATE_SUB(CURDATE(), INTERVAL 180 DAY)
-                                        AND REPLACE(company_vehicle," ","") = %s 
+                                        WHERE REPLACE(company_vehicle," ","") = %s 
+                                        AND posting_date >= '2026-11-01'
                                         AND docstatus = 1 
                                         AND is_return = 0 
                                         ORDER BY posting_date DESC
                                         LIMIT 1""", (company_vehicle,), as_dict=True)
-
 
         if query_company_vehicle:
             delivery_confirmed = query_company_vehicle[0]["custom_delivery_note_confirmed"]
@@ -665,13 +665,12 @@ def check_previous_vehicle_delivery(doc, method=None):
 
                 frappe.throw(message, title="Previous Vehicle's Delivery Note Not Yet Confirmed!")
         else:
-            frappe.msgprint("Could not find any delivery note associated with the vehicle selected.")
+            frappe.msgprint("This vehicle has not been used for any deliveries yet hence could not find any delivery note associated with it.")
 
+    ## Check for transporter vehicle
     if delivery_vehicle_type == "Transporter":
         transporter_vehicle =  doc.get("transporter_vehicle_number")
         transporter_vehicle = transporter_vehicle.replace(" ","")
-
-        frappe.msgprint(f"Transporter vehicle number : {transporter_vehicle}")
 
         query_transporter_vehicle = frappe.db.sql("""
                                             SELECT 
@@ -683,14 +682,13 @@ def check_previous_vehicle_delivery(doc, method=None):
                                                 custom_delivery_note_confirmed,
                                                 custom_attachment_link
                                             FROM `tabDelivery Note`
-                                            WHERE posting_date >= DATE_SUB(CURDATE(), INTERVAL 180 DAY)
-                                            AND REPLACE(transporter_vehicle_number," ","") = %s
+                                            WHERE REPLACE(transporter_vehicle_number," ","") = %s
+                                            AND posting_date >= '2026-11-01'
                                             AND docstatus = 1
                                             AND is_return = 0
                                             ORDER BY posting_date DESC
                                             LIMIT 1""", (transporter_vehicle,), as_dict=True)
-        
-        frappe.msgprint(f"Query returned: {query_transporter_vehicle[0]}")
+        ## Transporter vehicle checks
         if query_transporter_vehicle:
             delivery_confirmed = query_transporter_vehicle[0]["custom_delivery_note_confirmed"]
             previous_delivery_note = query_transporter_vehicle[0]["name"]
@@ -715,7 +713,31 @@ def check_previous_vehicle_delivery(doc, method=None):
                 frappe.log_error(title=f"Unconfirmed vehicle delivery on {transporter_vehicle}", message = error_message)
                 frappe.throw(message, title="Previous Vehicle's Delivery Note Not Yet Confirmed!")
         else:
-            frappe.msgprint("Could not find any delivery notes associated with the vecile selected.")
+            frappe.msgprint("This vehicle has not been used for any deliveries yet hence could not find any delivery note associated with it.")
+
+    ## Checks for customer provided vehicle
+    if delivery_vehicle_type == "Customer Vehicle":
+        customer_vehicle = doc.get("customer_provided_vehicle")
+        customer_vehicle = customer_vehicle.replace(" ","")
+        check_customer_vehicle = frappe.db.sql(""" 
+                                                SELECT
+                                                    name,
+                                                    custom_vehicle_type,
+                                                    custom_vehicle_ownership
+                                                FROM  `tabVehicle` 
+                                                WHERE custom_disabled = 0
+                                                AND REPLACE(name," ","")  = %s
+                                                """, (customer_vehicle,), as_dict=True)
+        if check_customer_vehicle:
+            ownership = check_customer_vehicle[0]["custom_vehicle_ownership"]
+            if ownership == "Company Vehicle" or ownership == "":
+                message = f"""
+                        <p>Select the correct delivery Vehicle Type <br></p>
+                        <p>Vehicle number {customer_vehicle} is a {ownership }</p>
+                        """
+                frappe.throw(message, title="Wrong vehicle type selected.")
+
+
 
 
     
