@@ -737,6 +737,27 @@ def check_previous_vehicle_delivery(doc, method=None):
                         """
                 frappe.throw(message, title="Wrong vehicle type selected.")
 
+    if delivery_vehicle_type ==  "Transporter":
+        transporter_vehicle = doc.get("transporter_vehicle_number")
+        transporter_vehicle = transporter_vehicle.replace(" ","")
+        check_transporter_vehicle = frappe.db.sql("""
+                                                    SELECT
+                                                        name,
+                                                        custom_vehicle_type,
+                                                        custom_vehicle_ownership
+                                                    FROM `tabVehicle`
+                                                    WHERE custom_disabled = 0
+                                                    AND REPLACE(name," ","") =%s
+                                                    """, (transporter_vehicle,), as_dict = True)
+        if check_transporter_vehicle:
+            ownership_check = check_transporter_vehicle[0]["custom_vehicle_ownership"]
+            if ownership_check == "Company Vehicle" or ownership_check == "Customer Vehicle":
+                message = f"""
+                            <p>Select the correct delivery Vehicle type. <br></p>
+                            <p>Vehicle number {transporter_vehicle} is a {ownership_check} </p>
+                            """
+                frappe.throw(message, title="Wrong vehicle type selected",)
+
 
 
 
