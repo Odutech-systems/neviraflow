@@ -730,7 +730,7 @@ def check_previous_vehicle_delivery(doc, method=None):
                                                 """, (customer_vehicle,), as_dict=True)
         if check_customer_vehicle:
             ownership = check_customer_vehicle[0]["custom_vehicle_ownership"]
-            if ownership == "Company Vehicle" or ownership == "":
+            if ownership == "Company Vehicle" or ownership == "Transporter":
                 message = f"""
                         <p>Select the correct delivery Vehicle Type <br></p>
                         <p>Vehicle number {customer_vehicle} is a {ownership }</p>
