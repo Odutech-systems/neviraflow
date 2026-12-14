@@ -604,7 +604,7 @@ def get_last_delivery_note(vehicle):
 def check_previous_vehicle_delivery(doc, method=None):
     """
     This function will prevent a vehicle (company vehicles and transporter vehicle) from being assigned
-    to a new Delivery NOte if its most recent submitted and not return delivery note is not confirmed.
+    to a new Delivery Note if its most recent submitted and not return delivery note is not confirmed.
     """
 
     company_vehicle = None
@@ -632,7 +632,9 @@ def check_previous_vehicle_delivery(doc, method=None):
                                         WHERE posting_date <= DATE_SUB(CURDATE(), INTERVAL 180 DAY)
                                         AND REPLACE(company_vehicle," ","") = %s 
                                         AND docstatus = 1 
-                                        AND is_return = 0 LIMIT 1""", (company_vehicle), as_dict=True)
+                                        AND is_return = 0 
+                                        ORDER BY posting_date DESC
+                                        LIMIT 1""", (company_vehicle), as_dict=True)
         
         if query_company_vehicle:
             delivery_confirmed = query_company_vehicle[0]["custom_delivery_note_confirmed"]
@@ -659,7 +661,7 @@ def check_previous_vehicle_delivery(doc, method=None):
                             <p><strong>Please confirm the previous delivery before assigning this vehicle to another delivery.</strong></p>
                             """
                 frappe.log_error(title=f"Unconfirmed vehicle delivery = {company_vehicle}", message = error_message)
-                
+
                 frappe.throw(message, title="Vehicle Delivery Note Confirmed")
         
 

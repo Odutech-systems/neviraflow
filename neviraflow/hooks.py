@@ -253,6 +253,7 @@ doc_events = {
             "neviraflow.credit_limit_check.validate_credit_limit",
             "neviraflow.api.check_zero_rate_items",
             "neviraflow.api.validate_qty_bags",
+            "neviraflow.api.check_previous_vehicle_delivery"
             ]
     },
     "Sales Invoice": {
@@ -323,9 +324,9 @@ doctype_js = {
     "Work Order":"public/js/work_order_timer.js",
     "Gate Pass": "public/js/gate_pass.js",
     "Quotation": "public/js/quotation.js",
-    "Sales Order": "public/js/sales_order.js",
-    "Sales Invoice": "public/js/sales_invoice.js",
-    "Delivery Note": "public/js/delivery_note.js",
+    #"Sales Order": "public/js/sales_order.js",
+    #"Sales Invoice": "public/js/sales_invoice.js",
+    #"Delivery Note": "public/js/delivery_note.js",
     "Purchase Invoice": "public/js/purchase_invoice.js",
     "Stock Entry": "public/js/stock_entry.js",
     "Material Request": "public/js/material_request.js",
