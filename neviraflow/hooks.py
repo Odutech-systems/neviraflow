@@ -252,8 +252,7 @@ doc_events = {
             "neviraflow.api.assign_export_metadata",
             "neviraflow.credit_limit_check.validate_credit_limit",
             "neviraflow.api.check_zero_rate_items",
-            "neviraflow.api.validate_qty_bags",
-            "neviraflow.api.check_previous_vehicle_delivery"
+            "neviraflow.api.validate_qty_bags"
             ]
     },
     "Sales Invoice": {
@@ -270,7 +269,8 @@ doc_events = {
             "neviraflow.api.assign_export_metadata",
             "neviraflow.api.check_zero_rate_items",
             "neviraflow.api.validate_qty_bags",
-            "neviraflow.api.handle_pick_list_and_qty_patch"
+            "neviraflow.api.check_previous_vehicle_delivery"
+            #"neviraflow.api.handle_pick_list_and_qty_patch"
         ]
     },
     "Pick List": {

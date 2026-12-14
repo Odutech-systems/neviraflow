@@ -616,13 +616,10 @@ def check_previous_vehicle_delivery(doc, method=None):
 
     delivery_vehicle_type = doc.get("delivery_vehicle_type")
 
-    if delivery_vehicle_type == "Customer Vehicle":
-        return
-
-    elif delivery_vehicle_type == "Company Vehicle":
+    if delivery_vehicle_type == "Company Vehicle":
         company_vehicle = doc.get("company_vehicle")
+        
         company_vehicle = company_vehicle.replace(" ","")
-
         query_company_vehicle = frappe.db.sql("""
                                         SELECT 
                                             name, 
@@ -633,45 +630,93 @@ def check_previous_vehicle_delivery(doc, method=None):
                                             custom_delivery_note_confirmed,
                                             custom_attachment_link
                                         FROM `tabDelivery Note` 
-                                        WHERE posting_date <= DATE_SUB(CURDATE(), INTERVAL 180 DAY)
+                                        WHERE posting_date >= DATE_SUB(CURDATE(), INTERVAL 180 DAY)
                                         AND REPLACE(company_vehicle," ","") = %s 
                                         AND docstatus = 1 
                                         AND is_return = 0 
                                         ORDER BY posting_date DESC
-                                        LIMIT 1""", (company_vehicle), as_dict=True)
-        
+                                        LIMIT 1""", (company_vehicle,), as_dict=True)
+
+
         if query_company_vehicle:
             delivery_confirmed = query_company_vehicle[0]["custom_delivery_note_confirmed"]
             previous_delivery_note = query_company_vehicle[0]["name"]
-            driver_name = query_company_vehicle[0]["company_driver_details"]
+            driver_id = query_company_vehicle[0]["company_driver_details"]
             confirmation_link = query_company_vehicle[0]["custom_attachment_link"]
+            driver_name = frappe.db.get_value("Driver", driver_id, "full_name")
 
-            if int(delivery_confirmed) == 1 and confirmation_link != "":
-                return
-
-            if int(delivery_confirmed) == 0 and confirmation_link == "" :
+            if int(delivery_confirmed) == 0 or confirmation_link is None:
                 error_message = (
                     f"Vehicle : {company_vehicle} \n"
                     f"Previous delivery note {previous_delivery_note} \n"
-                    f"Previous driver: {driver_name} \n"
+                    f"Previous driver: {driver_id} - {driver_name} \n"
                     f"New delivery note attempt : {doc.name}"
                 )
+
                 message = f"""
                             <p>This vehicle cannot be assigned to a new Delivery note because <br>
                             its previous delivery has not been confirmed.</p>
-                            <p>Vehicle Number: {company_vehicle}</p>
-                            <p>Previous delivery note: {previous_delivery_note}</p>
-                            <p>Previous driver: {driver_name} </p>
+                            <p><strong>Vehicle Number: {company_vehicle}</strong></p>
+                            <p><strong>Previous delivery note: {previous_delivery_note}</strong></p>
+                            <p><strong>Previous driver: {driver_id} - {driver_name} </strong></p>
                             <p><strong>Please confirm the previous delivery before assigning this vehicle to another delivery.</strong></p>
                             """
-                frappe.log_error(title=f"Unconfirmed vehicle delivery = {company_vehicle}", message = error_message)
+                frappe.log_error(title=f"Unconfirmed vehicle delivery on {company_vehicle}", message = error_message)
 
-                frappe.throw(message, title="Vehicle Delivery Note Confirmed")
-        
+                frappe.throw(message, title="Previous Vehicle's Delivery Note Not Yet Confirmed!")
+        else:
+            frappe.msgprint("Could not find any delivery note associated with the vehicle selected.")
 
-    elif delivery_vehicle_type == "Transporter":
+    if delivery_vehicle_type == "Transporter":
         transporter_vehicle =  doc.get("transporter_vehicle_number")
-        transporter_vehicle = company_vehicle.replace(" ","")
+        transporter_vehicle = transporter_vehicle.replace(" ","")
+
+        frappe.msgprint(f"Transporter vehicle number : {transporter_vehicle}")
+
+        query_transporter_vehicle = frappe.db.sql("""
+                                            SELECT 
+                                                name, 
+                                                customer_name,
+                                                posting_date,
+                                                transporter_vehicle_number,
+                                                transporter_driver_name,
+                                                custom_delivery_note_confirmed,
+                                                custom_attachment_link
+                                            FROM `tabDelivery Note`
+                                            WHERE posting_date >= DATE_SUB(CURDATE(), INTERVAL 180 DAY)
+                                            AND REPLACE(transporter_vehicle_number," ","") = %s
+                                            AND docstatus = 1
+                                            AND is_return = 0
+                                            ORDER BY posting_date DESC
+                                            LIMIT 1""", (transporter_vehicle,), as_dict=True)
+        
+        frappe.msgprint(f"Query returned: {query_transporter_vehicle[0]}")
+        if query_transporter_vehicle:
+            delivery_confirmed = query_transporter_vehicle[0]["custom_delivery_note_confirmed"]
+            previous_delivery_note = query_transporter_vehicle[0]["name"]
+            transporter_driver_id = query_transporter_vehicle[0]["transporter_driver_name"]
+            confirmation_link = query_transporter_vehicle[0]["custom_attachment_link"]
+
+            if int(delivery_confirmed) == 0 or confirmation_link is None:
+                error_message = (
+                                    f"Vehicle : {transporter_vehicle} \n"
+                                    f"Previous delivery note {previous_delivery_note} \n"
+                                    f"Previous driver: {transporter_driver_id} \n"
+                                    f"New delivery note attempt : {doc.name}"
+                                )
+                message = f"""
+                            <p>This vehicle cannot be assigned to a new Delivery note because <br>
+                            its previous delivery has not been confirmed.</p>
+                            <p><strong>Vehicle Number: {transporter_vehicle}</strong></p>
+                            <p><strong>Previous delivery note: {previous_delivery_note}</strong></p>
+                            <p><strong>Previous driver: {transporter_driver_id} </strong></p>
+                            <p><strong>Please confirm the previous delivery before assigning this vehicle to another delivery.</strong></p>
+                            """ 
+                frappe.log_error(title=f"Unconfirmed vehicle delivery on {transporter_vehicle}", message = error_message)
+                frappe.throw(message, title="Previous Vehicle's Delivery Note Not Yet Confirmed!")
+        else:
+            frappe.msgprint("Could not find any delivery notes associated with the vecile selected.")
+
 
     
 
