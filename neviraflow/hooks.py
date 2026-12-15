@@ -270,7 +270,7 @@ doc_events = {
             "neviraflow.api.check_zero_rate_items",
             "neviraflow.api.validate_qty_bags",
             "neviraflow.api.validate_delivery_vehicle_type",
-            #"neviraflow.api.check_previous_vehicle_delivery",
+            "neviraflow.api.check_previous_vehicle_delivery",
             #"neviraflow.api.handle_pick_list_and_qty_patch"
         ]
     },
