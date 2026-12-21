@@ -627,7 +627,7 @@ def check_previous_vehicle_delivery(doc, method=None):
                                             custom_attachment_link
                                         FROM `tabDelivery Note` 
                                         WHERE REPLACE(company_vehicle," ","") = %s 
-                                        AND posting_date >= '2026-12-01' AND posting_date <= DATE_SUB(CURRENT_DATE, INTERVAL 1 DAY)
+                                        AND posting_date >= '2026-12-01' AND posting_date <= DATE_SUB(CURRENT_DATE, INTERVAL 2 DAY)
                                         AND custom_bypass_delivery_confirmation = 0
                                         AND docstatus = 1 
                                         AND is_return = 0
@@ -680,7 +680,7 @@ def check_previous_vehicle_delivery(doc, method=None):
                                                 custom_attachment_link
                                             FROM `tabDelivery Note`
                                             WHERE REPLACE(transporter_vehicle_number," ","") = %s
-                                            AND posting_date >= '2026-12-01' AND posting_date <= DATE_SUB(CURRENT_DATE, INTERVAL 1 DAY)
+                                            AND posting_date >= '2026-12-01' AND posting_date <= DATE_SUB(CURRENT_DATE, INTERVAL 2 DAY)
                                             AND custom_bypass_delivery_confirmation = 0
                                             AND docstatus = 1
                                             AND is_return = 0
