@@ -662,8 +662,8 @@ def check_previous_vehicle_delivery(doc, method=None):
 
                 frappe.throw(message, title="Previous Vehicle's Delivery Note Not Yet Confirmed!")
         else:
-            frappe.msgprint("This vehicle has not been used for any deliveries yet hence could not find any delivery note associated with it.")
-
+            frappe.msgprint("You are clear to create a delivery note with this vehicle.")
+            
     ## Check for transporter vehicle
     if delivery_vehicle_type == "Transporter":
         transporter_vehicle =  doc.get("transporter_vehicle_number")
@@ -712,7 +712,7 @@ def check_previous_vehicle_delivery(doc, method=None):
                 frappe.log_error(title=f"Unconfirmed vehicle delivery on {transporter_vehicle}", message = error_message)
                 frappe.throw(message, title="Previous Vehicle's Delivery Note Not Yet Confirmed!")
         else:
-            frappe.msgprint("This vehicle has not been used for any deliveries yet hence could not find any delivery note associated with it.")
+            frappe.msgprint("You are clear to create a delivery note with this vehicle.")
 
     
 def validate_delivery_vehicle_type(doc, method=None):
